@@ -2,11 +2,15 @@ name: Stok Verisi Güncelleyici
 
 on:
   schedule:
-    - cron: '*/15 * * * *' # Her 15 dakikada bir otomatik çalışır
-  workflow_dispatch: # Manuel çalıştırma butonu
+    - cron: '*/15 * * * *' # Yedek zamanlayıcı (GitHub yoğunluğuna göre gecikebilir)
+  workflow_dispatch: # Manuel ve Google Tablo'dan anlık tetikleme
 
 permissions:
   contents: write
+
+concurrency:
+  group: stok-verisi-guncelle
+  cancel-in-progress: false
 
 jobs:
   fetch-and-save:
