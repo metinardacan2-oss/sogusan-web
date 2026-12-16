@@ -32,9 +32,19 @@ jobs:
           print('Stok verisi başarıyla indirildi.')
           "
 
+      - name: Statik Ürün Sayfaları ve Sitemap Üret
+        run: |
+          if [ -f "generate_seo_pages.py" ] && [ -f "urun-detay.html" ]; then
+            python3 generate_seo_pages.py
+          else
+            echo "generate_seo_pages.py veya urun-detay.html bulunamadı, SEO adımı atlandı."
+          fi
+
       - name: Değişiklik Varsa Kaydet ve Push Et
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add stok-data.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update stok-data.json [skip ci]" && git push)
+          [ -d "urunler" ] && git add -A urunler/
+          [ -f "sitemap.xml" ] && git add sitemap.xml
+          git diff --staged --quiet || (git commit -m "Auto-update stok-data.json ve SEO sayfalari [skip ci]" && git push)
